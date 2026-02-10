@@ -35,7 +35,9 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
             text-align: center; 
             border-top: 4px solid #3498db;
+            transition: transform 0.2s;
         }
+        .card:hover { transform: translateY(-3px); }
         .card h3 { margin: 0; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; color: #95a5a6; }
         .card .value { font-size: 2em; font-weight: 700; color: #2c3e50; margin: 5px 0; }
         .card .sub { font-size: 0.8em; color: #7f8c8d; }
@@ -60,6 +62,27 @@
         .clinical-box h2 { margin-top: 0; color: #2980b9; font-size: 1.2em; margin-bottom: 15px; }
         .clinical-item { background: rgba(52, 152, 219, 0.1); padding: 12px; border-radius: 6px; font-size: 0.9em; }
         .clinical-item strong { color: #2c3e50; display: block; margin-bottom: 4px; }
+
+        /* Specific Styles for Expert Insights (Purple) */
+        .expert-box { border-left: 5px solid #8e44ad; background: linear-gradient(to right, #ffffff, #fbf7fd); margin-top: 30px; }
+        .expert-box h2 { margin-top: 0; color: #8e44ad; font-size: 1.3em; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .expert-item { 
+            background: rgba(142, 68, 173, 0.08); 
+            padding: 15px; 
+            border-radius: 8px; 
+            font-size: 0.95em; 
+            border: 1px solid rgba(142, 68, 173, 0.1);
+        }
+        .expert-item strong { color: #6c3483; display: block; margin-bottom: 6px; font-size: 1em; text-transform: uppercase; letter-spacing: 0.5px; }
+        .expert-badge {
+            display: inline-block;
+            background: #8e44ad;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
 
         .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
 
@@ -100,7 +123,7 @@
             .canvas-container-lg { height: 300px; }
         }
 
-        footer { text-align: center; margin-top: 30px; color: #bdc3c7; font-size: 0.8em; }
+        footer { text-align: center; margin-top: 40px; color: #bdc3c7; font-size: 0.8em; padding-bottom: 10px;}
     </style>
 </head>
 <body>
@@ -108,7 +131,7 @@
 <div class="container">
     <header>
         <h1>Painel de Monitoramento da Geni</h1>
-        <div class="subtitle">Maio 2025 - Fevereiro 2026</div>
+        <div class="subtitle">Maio 2025 - Fevereiro 2026 | Atualização V5</div>
     </header>
     
     <!-- KPI Cards -->
@@ -154,7 +177,7 @@
         </div>
     </div>
 
-    <!-- 2. Principais Informações (NOVO) -->
+    <!-- 2. Principais Informações -->
     <div class="info-box clinical-box">
         <h2>📌 Resumo Clínico & Histórico Recente</h2>
         <div class="grid-layout">
@@ -208,8 +231,39 @@
         </div>
     </div>
 
+    <!-- 3. INSIGHTS DO EXPERT (NOVA SEÇÃO) -->
+    <div class="info-box expert-box">
+        <h2>🧠 Insights do Expert & Hipóteses Diagnósticas</h2>
+        <div style="margin-bottom: 15px; font-size: 0.9em; color: #666;">
+            Com base na correlação entre os dados do diário e a fisiopatologia da DII felina, levantamos os seguintes pontos para investigação:
+        </div>
+        <div class="grid-layout">
+            <div class="expert-item">
+                <span class="expert-badge">ALTA PROBABILIDADE</span>
+                <strong>Efeito "Fim de Dose" (Escape)</strong>
+                A medicação é dada Segundas e Quintas. O gráfico radar mostra picos aos Sábados/Domingos.
+                <br><em>Hipótese:</em> O nível sérico do corticoide pode estar caindo antes da próxima dose de segunda-feira, abrindo uma "janela inflamatória" no fim de semana.
+            </div>
+            <div class="expert-item">
+                <span class="expert-badge">MANEJO</span>
+                <strong>Fator Tricobezoar (Bolas de Pelo)</strong>
+                Com a suspensão da Domperidona (procinético), a motilidade gástrica diminui. Se a frequência de escovação for baixa, o acúmulo de pelos somado à gastrite erosiva cria um gatilho mecânico para o vômito.
+            </div>
+            <div class="expert-item">
+                <span class="expert-badge">AMBIENTAL</span>
+                <strong>Gatilhos Psicogênicos (Estresse)</strong>
+                Gatos com DII são "barômetros de estresse". Picos de vômito agrupados (clusters) e intervalos irregulares (desvio padrão alto) frequentemente correlacionam com mudanças sutis na rotina da casa ou visitas.
+            </div>
+            <div class="expert-item">
+                <span class="expert-badge">DERMATOLÓGICO</span>
+                <strong>Síndrome Cutâneo-Intestinal?</strong>
+                A presença de caspa/alergia recente pode indicar que a DII não está 100% controlada, refletindo na má absorção de nutrientes (ácidos graxos essenciais) ou uma reação de hipersensibilidade alimentar concomitante.
+            </div>
+        </div>
+    </div>
+
     <footer>
-        Relatório gerado pelo seu Vet Virtual "Gato Gastro".
+        Relatório gerado pelo seu Vet Virtual "Gato Gastro" para auxiliar na consulta com a Dra. Bianca.
     </footer>
 </div>
 
