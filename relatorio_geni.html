@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Saúde da Geni</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+            overflow-x: hidden; 
+        }
+        .container { max_width: 1200px; margin: 0 auto; padding-bottom: 50px; }
+        
+        /* Header */
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #2c3e50; margin: 0; font-size: 1.8em; }
+        .subtitle { color: #7f8c8d; font-size: 0.9em; margin-top: 5px; }
+
+        /* KPI Cards */
+        .cards { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 25px; 
+        }
+        .card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+            text-align: center; 
+            border-top: 4px solid #3498db;
+        }
+        .card h3 { margin: 0; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; color: #95a5a6; }
+        .card .value { font-size: 2em; font-weight: 700; color: #2c3e50; margin: 5px 0; }
+        .card .sub { font-size: 0.8em; color: #7f8c8d; }
+
+        /* Generic Box Style */
+        .info-box { 
+            background: linear-gradient(to right, #ffffff, #f8fcfb);
+            padding: 20px; 
+            margin-bottom: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03); 
+        }
+        
+        /* Specific Styles for Analysis (Green) */
+        .analysis-box { border-left: 5px solid #1abc9c; }
+        .analysis-box h2 { margin-top: 0; color: #16a085; font-size: 1.2em; margin-bottom: 15px; }
+        .analysis-item { background: rgba(26, 188, 156, 0.1); padding: 12px; border-radius: 6px; font-size: 0.9em; }
+        .analysis-item strong { color: #0e6655; display: block; margin-bottom: 4px; }
+
+        /* Specific Styles for Clinical Summary (Blue) */
+        .clinical-box { border-left: 5px solid #3498db; background: linear-gradient(to right, #ffffff, #f0f8ff); }
+        .clinical-box h2 { margin-top: 0; color: #2980b9; font-size: 1.2em; margin-bottom: 15px; }
+        .clinical-item { background: rgba(52, 152, 219, 0.1); padding: 12px; border-radius: 6px; font-size: 0.9em; }
+        .clinical-item strong { color: #2c3e50; display: block; margin-bottom: 4px; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+
+        /* Mosaic Grid Layout */
+        .mosaic-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; 
+            gap: 20px;
+            align-items: start; 
+            margin-top: 30px;
+        }
+
+        .left-column { display: flex; flex-direction: column; gap: 20px; }
+
+        .chart-box {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-title { 
+            font-weight: 600; 
+            color: #34495e; 
+            margin-bottom: 10px; 
+            font-size: 1em; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 8px; 
+        }
+
+        .canvas-container-sm { position: relative; height: 250px; width: 100%; }
+        .canvas-container-lg { position: relative; height: 565px; width: 100%; }
+
+        @media(max-width: 900px) {
+            .mosaic-grid { grid-template-columns: 1fr; }
+            .canvas-container-lg { height: 300px; }
+        }
+
+        footer { text-align: center; margin-top: 30px; color: #bdc3c7; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Painel de Monitoramento da Geni</h1>
+        <div class="subtitle">Maio 2025 - Fevereiro 2026</div>
+    </header>
+    
+    <!-- KPI Cards -->
+    <div class="cards">
+        <div class="card">
+            <h3>Dias Monitorados</h3>
+            <div class="value">203</div>
+            <div class="sub">Total de registros</div>
+        </div>
+        <div class="card" style="border-top-color: #e74c3c;">
+            <h3>Dias com Vômito</h3>
+            <div class="value">36</div>
+            <div class="sub">17.7% do período</div>
+        </div>
+        <div class="card" style="border-top-color: #f1c40f;">
+            <h3>Intervalo Médio</h3>
+            <div class="value">7.3</div>
+            <div class="sub">dias entre crises (±5.0)</div>
+        </div>
+        <div class="card" style="border-top-color: #2ecc71;">
+            <h3>Recorde Sem Vômito</h3>
+            <div class="value">15</div>
+            <div class="sub">Dias consecutivos</div>
+        </div>
+    </div>
+
+    <!-- 1. Análise Veterinária -->
+    <div class="info-box analysis-box">
+        <h2>💡 Análise dos Dados (Vet Insights)</h2>
+        <div class="grid-layout">
+            <div class="analysis-item">
+                <strong>Frequência & Controle</strong>
+                A média de 1 episódio a cada 7 dias indica inflamação crônica. O protocolo segura os sintomas por uma semana, mas o final do ciclo da medicação exige atenção.
+            </div>
+            <div class="analysis-item">
+                <strong>Tendência Positiva</strong>
+                Queda clara na frequência em 2026. Jan e Fev apresentam números muito melhores que os picos de 2025.
+            </div>
+            <div class="analysis-item">
+                <strong>Padrão de Crise</strong>
+                A linha do tempo interpolada mostra variação na intensidade. O desvio padrão alto sugere que as crises podem vir agrupadas.
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Principais Informações (NOVO) -->
+    <div class="info-box clinical-box">
+        <h2>📌 Resumo Clínico & Histórico Recente</h2>
+        <div class="grid-layout">
+            <div class="clinical-item">
+                <strong>Diagnóstico de Base</strong>
+                Gastrite e Duodenite Erosiva Linfoplasmocítica Moderada (Confirmado Fev/2025).
+            </div>
+            <div class="clinical-item">
+                <strong>Manejo Farmacológico</strong>
+                Suspensão da Domperidona realizada. Mantendo apenas Predsim (0,3ml 2x/sem).
+            </div>
+            <div class="clinical-item">
+                <strong>Alertas Dermatológicos</strong>
+                Histórico recente de caspa/descamação e sinais sugestivos de alergia.
+            </div>
+            <div class="clinical-item">
+                <strong>Status Vacinal</strong>
+                Vacinação 2025 pendente (Não realizada).
+            </div>
+        </div>
+    </div>
+
+    <!-- Mosaico de Gráficos -->
+    <div class="mosaic-grid">
+        
+        <!-- Coluna Esquerda: Barras + Linha -->
+        <div class="left-column">
+            <div class="chart-box">
+                <div class="chart-title">📊 Evolução Mensal de Episódios</div>
+                <div class="canvas-container-sm">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">📈 Histórico de Crises (Linha de Tendência)</div>
+                <div class="canvas-container-sm">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna Direita: Radar -->
+        <div class="chart-box">
+            <div class="chart-title">🕸️ Padrão Semanal (Gatilhos?)</div>
+            <div class="canvas-container-lg">
+                <canvas id="dowChart"></canvas>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.8em; color: #95a5a6; text-align: center;">
+                Identifique dias da semana recorrentes (ex: rotina da casa).
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Relatório gerado pelo seu Vet Virtual "Gato Gastro".
+    </footer>
+</div>
+
+<script>
+    // Configuração Global
+    Chart.defaults.font.family = "'Segoe UI', 'Helvetica', 'Arial', sans-serif";
+    Chart.defaults.color = '#666';
+    Chart.defaults.maintainAspectRatio = false;
+
+    // DADOS
+    const monthlyLabels = ["Mai/25", "Jun/25", "Jul/25", "Ago/25", "Set/25", "Out/25", "Nov/25", "Dez/25", "Jan/26", "Fev/26"];
+    const monthlyData = [3, 5, 7, 6, 3, 3, 7, 4, 2, 1];
+
+    const dowLabels = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+    const dowData = [2, 3, 8, 5, 1, 10, 7];
+
+    // Dados da Linha do Tempo (Com Nulls para Interpolação)
+    const timelineLabels = ["25/05", "27/05", "28/05", "29/05", "30/05", "31/05", "01/06", "03/06", "04/06", "05/06", "06/06", "07/06", "09/06", "10/06", "11/06", "12/06", "15/06", "16/06", "18/06", "19/06", "20/06", "21/06", "22/06", "23/06", "24/06", "25/06", "26/06", "27/06", "28/06", "29/06", "30/06", "01/07", "04/07", "05/07", "06/07", "07/07", "08/07", "09/07", "10/07", "11/07", "12/07", "15/07", "16/07", "17/07", "18/07", "19/07", "20/07", "21/07", "22/07", "23/07", "24/07", "25/07", "27/07", "29/07", "30/07", "31/07", "01/08", "04/08", "06/08", "09/08", "10/08", "11/08", "12/08", "14/08", "16/08", "17/08", "18/08", "19/08", "20/08", "21/08", "23/08", "24/08", "25/08", "26/08", "28/08", "29/08", "30/08", "31/08", "01/09", "04/09", "05/09", "06/09", "07/09", "08/09", "09/09", "12/09", "13/09", "14/09", "17/09", "18/09", "19/09", "22/09", "23/09", "24/09", "25/09", "26/09", "27/09", "30/09", "01/10", "04/10", "05/10", "06/10", "07/10", "10/10", "11/10", "12/10", "13/10", "14/10", "15/10", "17/10", "18/10", "20/10", "21/10", "22/10", "23/10", "25/10", "26/10", "27/10", "28/10", "30/10", "01/11", "03/11", "05/11", "07/11", "08/11", "09/11", "10/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11", "20/11", "21/11", "22/11", "25/11", "26/11", "27/11", "28/11", "29/11", "01/12", "02/12", "05/12", "06/12", "07/12", "08/12", "09/12", "10/12", "13/12", "15/12", "16/12", "17/12", "18/12", "20/12", "21/12", "22/12", "23/12", "24/12", "26/12", "27/12", "28/12", "29/12", "01/01", "02/01", "03/01", "04/01", "05/01", "06/01", "07/01", "08/01", "09/01", "10/01", "11/01", "12/01", "13/01", "14/01", "15/01", "16/01", "17/01", "18/01", "19/01", "20/01", "21/01", "22/01", "23/01", "24/01", "25/01", "26/01", "27/01", "28/01", "29/01", "30/01", "31/01", "01/02", "02/02", "03/02", "04/02", "05/02", "06/02", "07/02", "08/02", "09/02"];
+    const rawTimelineData = [3, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0];
+    const timelineData = rawTimelineData.map(val => val === 0 ? null : val);
+
+    // 1. Barras (Mensal)
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: 'Total de Episódios',
+                data: monthlyData,
+                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                borderColor: '#2980b9',
+                borderWidth: 1,
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { borderDash: [2, 2] } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 2. Linha do Tempo (Interpolada)
+    new Chart(document.getElementById('timelineChart'), {
+        type: 'line',
+        data: {
+            labels: timelineLabels,
+            datasets: [{
+                label: 'Intensidade',
+                data: timelineData,
+                borderColor: '#e74c3c',
+                backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                spanGaps: true, 
+                tension: 0.3
+            }]
+        },
+        options: {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (context) => `Vômito: ${context.raw} vezes`
+                    }
+                },
+                legend: { display: false }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    suggestedMax: 4,
+                    ticks: { stepSize: 1 }
+                },
+                x: { 
+                    grid: { display: false },
+                    ticks: { maxTicksLimit: 6 } 
+                }
+            }
+        }
+    });
+
+    // 3. Radar (Dia da Semana)
+    new Chart(document.getElementById('dowChart'), {
+        type: 'radar',
+        data: {
+            labels: dowLabels,
+            datasets: [{
+                label: 'Frequência',
+                data: dowData,
+                backgroundColor: 'rgba(46, 204, 113, 0.4)',
+                borderColor: '#27ae60',
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#27ae60',
+                pointRadius: 4,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            scales: {
+                r: {
+                    angleLines: { color: '#ecf0f1' },
+                    grid: { color: '#ecf0f1' },
+                    pointLabels: { 
+                        font: { size: 11, weight: '600' },
+                        color: '#7f8c8d'
+                    },
+                    suggestedMin: 0
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+
+</body>
+</html>
